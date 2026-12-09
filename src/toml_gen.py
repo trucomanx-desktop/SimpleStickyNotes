@@ -44,7 +44,7 @@ classifiers = [
 ]
 license = "GPL-3.0-only WITH Classpath-Exception-2.0 OR BSD-3-Clause"
 license-files = ["LICENSE"]
-keywords = ["sticky", "notes", "stickynotes", "post-it", "desktop", "reminders", "quick notes", "memo"]
+keywords = [{", ".join('"' + keyword + '"' for keyword in __keywords__)}]
 dependencies = [
     "PyQt5"
 ]
