@@ -93,7 +93,29 @@ class StickyNote(QWidget):
         self.locked = self.properties.get('locked', False)
         self.bg_color = QColor(self.properties.get('bg_color', CONFIG["note_bg_color"]))
         self.text_color = QColor(self.properties.get('text_color', CONFIG["note_text_color"]))
-        self.font = QFont(self.properties.get('font', CONFIG["note_font"]))
+        saved_font = self.properties.get('font')
+        self.font = QFont(CONFIG["note_font"])
+        if saved_font:
+            font_fields = saved_font.split(',')
+            if len(font_fields) <= 20:
+                candidate_font = QFont()
+                if candidate_font.fromString(saved_font):
+                    self.font = candidate_font
+                elif len(font_fields) >= 2:
+                    # Recupera família e tamanho de serializações antigas inválidas.
+                    try:
+                        self.font = QFont(font_fields[0])
+                        self.font.setPointSize(int(float(font_fields[1])))
+                    except ValueError:
+                        pass
+            else:
+                # Algumas versões gravaram a descrição repetida; use os dois
+                # primeiros campos, que ainda contêm família e tamanho.
+                try:
+                    self.font = QFont(font_fields[0])
+                    self.font.setPointSize(int(float(font_fields[1])))
+                except (ValueError, IndexError):
+                    pass
         
         self.save_timer = None
 
