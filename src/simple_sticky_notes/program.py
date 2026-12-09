@@ -619,7 +619,7 @@ def main():
 
     icon_path=resource_path("icons", "logo.png")
     extras=""
-    keywords="sticky;notes;stickynotes;desktop;background"
+    keywords=";".join(about.__keywords__)
     directory_name     = "ResearchTools"
     directory_basename = "research-tools"
     directory_longname = "Scientific research"
