@@ -15,7 +15,7 @@ import subprocess
 
 from PyQt5.QtWidgets import (
     QApplication, QWidget, QTextEdit, QPushButton, QVBoxLayout, QHBoxLayout,
-    QMenu, QAction, QColorDialog, QFontDialog, QSystemTrayIcon, QMessageBox, QLabel, QInputDialog
+    QMenu, QAction, QColorDialog, QFontDialog, QSystemTrayIcon, QMessageBox, QLabel
 )
 from PyQt5.QtCore import Qt, QSettings, QSize, QTimer, QUrl
 from PyQt5.QtGui import QIcon, QFont, QColor, QCursor, QDesktopServices
@@ -43,9 +43,7 @@ DEFAULT_CONTENT={
     "indicator_new_note": "New note",
     "indicator_show_notes": "Show all",
     "indicator_hide_notes": "Hide all",
-    "indicator_change_font_size": "Change font size",
-    "dialog_action_font_size": "Change font size",
-    "dialog_label_font_size": "Font size for all notes:",
+    "indicator_change_font": "Change font",
     "indicator_exit": "Exit",
     "note_width": 250,
     "note_height": 180,
@@ -537,27 +535,21 @@ class IndicatorStickyNotes(QApplication):
     def on_coffee_action_click(self):
         QDesktopServices.openUrl(QUrl("https://ko-fi.com/trucomanx"))
 
-    def change_global_font_size(self):
-        current_size = int(CONFIG["note_fontsize"])
-
-        size, accepted = QInputDialog.getInt(
+    def change_global_font(self):
+        font, accepted = QFontDialog.getFont(
+            configured_note_font(),
             None,
-            CONFIG["dialog_action_font_size"],
-            CONFIG["dialog_label_font_size"],
-            current_size,
-            6,
-            72
+            CONFIG["dialog_action_font"]
         )
         if not accepted:
             return
 
-        # Atualiza o padrão sem alterar a família definida na configuração.
-        CONFIG["note_fontsize"] = size
+        CONFIG["note_fontfamily"] = font.family()
+        CONFIG["note_fontsize"] = font.pointSize()
         configure.save_config(CONFIG_PATH, CONFIG)
 
-        # Mantém a família própria de cada nota, aplicando o tamanho global.
         for note in self.noteset.notes:
-            note.font.setPointSize(size)
+            note.font = QFont(font)
             note.update_style()
             note.save_note(immediate=True)
 
@@ -590,13 +582,13 @@ class IndicatorStickyNotes(QApplication):
         menu.addAction(self.hide_action)
 
         # Global font size
-        self.font_size_action = QAction(
-            QIcon.fromTheme("font-size", QIcon.fromTheme("preferences-desktop-font")),
-            CONFIG["indicator_change_font_size"],
+        self.change_font_action = QAction(
+            QIcon.fromTheme("preferences-desktop-font"),
+            CONFIG["indicator_change_font"],
             self
         )
-        self.font_size_action.triggered.connect(self.change_global_font_size)
-        menu.addAction(self.font_size_action)
+        self.change_font_action.triggered.connect(self.change_global_font)
+        menu.addAction(self.change_font_action)
         
         #
         menu.addSeparator()
