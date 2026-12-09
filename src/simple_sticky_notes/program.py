@@ -15,7 +15,7 @@ import subprocess
 
 from PyQt5.QtWidgets import (
     QApplication, QWidget, QTextEdit, QPushButton, QVBoxLayout, QHBoxLayout,
-    QMenu, QAction, QColorDialog, QFontDialog, QSystemTrayIcon, QMessageBox, QLabel
+    QMenu, QAction, QColorDialog, QFontDialog, QSystemTrayIcon, QMessageBox, QLabel, QInputDialog
 )
 from PyQt5.QtCore import Qt, QSettings, QSize, QTimer, QUrl
 from PyQt5.QtGui import QIcon, QFont, QColor, QCursor, QDesktopServices
@@ -392,7 +392,7 @@ class NoteSet:
     def __init__(self, app):
         self.app = app
         self.notes = []
-        self.settings = QSettings("stickynotes", "qt")
+        self.settings = QSettings(about.__package__, "stickynotes")
 
     def load_notes(self):
         data = self.settings.value("notes", [])
@@ -493,6 +493,34 @@ class IndicatorStickyNotes(QApplication):
     def on_coffee_action_click(self):
         QDesktopServices.openUrl(QUrl("https://ko-fi.com/trucomanx"))
 
+    def change_global_font_size(self):
+        default_font = QFont(CONFIG["note_font"])
+        current_size = default_font.pointSize()
+        if current_size < 1:
+            current_size = 12
+
+        size, accepted = QInputDialog.getInt(
+            None,
+            "Tamanho da fonte",
+            "Tamanho da fonte de todas as notas:",
+            current_size,
+            6,
+            72
+        )
+        if not accepted:
+            return
+
+        # Atualiza o padrão sem alterar a família definida na configuração.
+        default_font.setPointSize(size)
+        CONFIG["note_font"] = f"{default_font.family()} {size}"
+        configure.save_config(CONFIG_PATH, CONFIG)
+
+        # Mantém a família própria de cada nota, aplicando o tamanho global.
+        for note in self.noteset.notes:
+            note.font.setPointSize(size)
+            note.update_style()
+            note.save_note(immediate=True)
+
     def create_tray_menu(self):
         menu = QMenu()
         
@@ -520,6 +548,11 @@ class IndicatorStickyNotes(QApplication):
                                     self)
         self.hide_action.triggered.connect(self.noteset.hide_all)
         menu.addAction(self.hide_action)
+
+        # Tamanho global da fonte
+        self.font_size_action = QAction("Tamanho da fonte de todas as notas", self)
+        self.font_size_action.triggered.connect(self.change_global_font_size)
+        menu.addAction(self.font_size_action)
         
         #
         menu.addSeparator()
