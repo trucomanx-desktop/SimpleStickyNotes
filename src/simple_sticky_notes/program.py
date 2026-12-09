@@ -53,7 +53,8 @@ DEFAULT_CONTENT={
     "note_pos_lin": 100,
     "note_bg_color": "#ffff99",
     "note_text_color": "#000000",
-    "note_font": "Sans 12",
+    "note_fontfamily": "Sans",
+    "note_fontsize": 12,
     "note_btn_drag": "Move the sticky note",
     "note_btn_new": "Add a new sticky note",
     "note_btn_lock": "Lock this sticky note",
@@ -74,6 +75,24 @@ DEFAULT_CONTENT={
 configure.verify_default_config(CONFIG_PATH,default_content=DEFAULT_CONTENT)
 
 CONFIG=configure.load_config(CONFIG_PATH)
+
+# Migrate the old combined font setting to separate family and size fields.
+legacy_font = CONFIG.pop("note_font", None)
+if legacy_font:
+    font_parts = str(legacy_font).replace(",", " ").split()
+    size_index = next(
+        (index for index, part in enumerate(font_parts) if part.isdigit()),
+        None
+    )
+    if size_index is not None:
+        CONFIG["note_fontfamily"] = " ".join(font_parts[:size_index]) or "Sans"
+        CONFIG["note_fontsize"] = int(font_parts[size_index])
+    configure.save_config(CONFIG_PATH, CONFIG)
+
+def configured_note_font():
+    font = QFont(CONFIG["note_fontfamily"])
+    font.setPointSize(int(CONFIG["note_fontsize"]))
+    return font
 
 # ------------------------------------------------------------------------------
 
@@ -96,7 +115,7 @@ class StickyNote(QWidget):
         self.bg_color = QColor(self.properties.get('bg_color', CONFIG["note_bg_color"]))
         self.text_color = QColor(self.properties.get('text_color', CONFIG["note_text_color"]))
         saved_font = self.properties.get('font')
-        self.font = QFont(CONFIG["note_font"])
+        self.font = configured_note_font()
         if saved_font:
             font_fields = saved_font.split(',')
             if len(font_fields) <= 20:
@@ -519,10 +538,7 @@ class IndicatorStickyNotes(QApplication):
         QDesktopServices.openUrl(QUrl("https://ko-fi.com/trucomanx"))
 
     def change_global_font_size(self):
-        default_font = QFont(CONFIG["note_font"])
-        current_size = default_font.pointSize()
-        if current_size < 1:
-            current_size = 12
+        current_size = int(CONFIG["note_fontsize"])
 
         size, accepted = QInputDialog.getInt(
             None,
@@ -536,8 +552,7 @@ class IndicatorStickyNotes(QApplication):
             return
 
         # Atualiza o padrão sem alterar a família definida na configuração.
-        default_font.setPointSize(size)
-        CONFIG["note_font"] = f"{default_font.family()} {size}"
+        CONFIG["note_fontsize"] = size
         configure.save_config(CONFIG_PATH, CONFIG)
 
         # Mantém a família própria de cada nota, aplicando o tamanho global.
