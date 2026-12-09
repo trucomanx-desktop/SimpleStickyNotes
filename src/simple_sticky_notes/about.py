@@ -1,6 +1,6 @@
 # about.py
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 __package__ = "simple_sticky_notes"
 __program_name__ = "simple-sticky-notes"
 __author__ = "Fernando Pujaico Rivera"

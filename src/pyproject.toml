@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "simple_sticky_notes"
-version = "0.1.1"
+version = "0.1.2"
 description = "Simple, always-on-bottom sticky notes for quick thoughts and reminders."
 readme = "README.md"
 authors = [{name = "Fernando Pujaico Rivera", email = "fernando.pujaico.rivera@gmail.com"}]
