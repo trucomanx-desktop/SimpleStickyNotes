@@ -74,19 +74,6 @@ configure.verify_default_config(CONFIG_PATH,default_content=DEFAULT_CONTENT)
 
 CONFIG=configure.load_config(CONFIG_PATH)
 
-# Migrate the old combined font setting to separate family and size fields.
-legacy_font = CONFIG.pop("note_font", None)
-if legacy_font:
-    font_parts = str(legacy_font).replace(",", " ").split()
-    size_index = next(
-        (index for index, part in enumerate(font_parts) if part.isdigit()),
-        None
-    )
-    if size_index is not None:
-        CONFIG["note_fontfamily"] = " ".join(font_parts[:size_index]) or "Sans"
-        CONFIG["note_fontsize"] = int(font_parts[size_index])
-    configure.save_config(CONFIG_PATH, CONFIG)
-
 def configured_note_font():
     font = QFont(CONFIG["note_fontfamily"])
     font.setPointSize(int(CONFIG["note_fontsize"]))
@@ -583,7 +570,7 @@ class IndicatorStickyNotes(QApplication):
 
         # Global font size
         self.change_font_action = QAction(
-            QIcon.fromTheme("preferences-desktop-font"),
+            QIcon(resource_path("icons","snap-text-baseline-22.svg")),
             CONFIG["indicator_change_font"],
             self
         )
