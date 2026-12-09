@@ -44,6 +44,8 @@ DEFAULT_CONTENT={
     "indicator_show_notes": "Show all",
     "indicator_hide_notes": "Hide all",
     "indicator_change_font_size": "Change font size",
+    "dialog_action_font_size": "Change font size",
+    "dialog_label_font_size": "Font size for all notes:",
     "indicator_exit": "Exit",
     "note_width": 250,
     "note_height": 180,
@@ -524,8 +526,8 @@ class IndicatorStickyNotes(QApplication):
 
         size, accepted = QInputDialog.getInt(
             None,
-            "Tamanho da fonte",
-            "Tamanho da fonte de todas as notas:",
+            CONFIG["dialog_action_font_size"],
+            CONFIG["dialog_label_font_size"],
             current_size,
             6,
             72
