@@ -43,6 +43,7 @@ DEFAULT_CONTENT={
     "indicator_new_note": "New note",
     "indicator_show_notes": "Show all",
     "indicator_hide_notes": "Hide all",
+    "indicator_change_font_size": "Change font size",
     "indicator_exit": "Exit",
     "note_width": 250,
     "note_height": 180,
@@ -549,8 +550,12 @@ class IndicatorStickyNotes(QApplication):
         self.hide_action.triggered.connect(self.noteset.hide_all)
         menu.addAction(self.hide_action)
 
-        # Tamanho global da fonte
-        self.font_size_action = QAction("Tamanho da fonte de todas as notas", self)
+        # Global font size
+        self.font_size_action = QAction(
+            QIcon.fromTheme("font-size", QIcon.fromTheme("preferences-desktop-font")),
+            CONFIG["indicator_change_font_size"],
+            self
+        )
         self.font_size_action.triggered.connect(self.change_global_font_size)
         menu.addAction(self.font_size_action)
         
