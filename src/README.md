@@ -19,8 +19,10 @@ Execute `which simple-sticky-notes` to see where it was installed, probably in `
 ### With pipx (recommended for desktop applications)
 
 ```bash
-py -m pip install --user pipx
-py -m pipx ensurepath
+pipx ensurepath
+```
+
+```bash
 pipx install simple_sticky_notes
 ```
 
