@@ -1,6 +1,6 @@
 # about.py
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 __package__ = "simple_sticky_notes"
 __program_name__ = "simple-sticky-notes"
 __author__ = "Fernando Pujaico Rivera"
@@ -11,3 +11,7 @@ __url_source__  = "https://github.com/trucomanx-desktop/SimpleStickyNotes"
 __url_doc__  = "https://github.com/trucomanx-desktop/SimpleStickyNotes/tree/main/doc"
 __url_funding__ = "https://trucomanx.github.io/en/funding.html"
 __url_bugs__    = "https://github.com/trucomanx-desktop/SimpleStickyNotes/issues"
+__desktop_directory_name__     = "ResearchTools"
+__desktop_directory_longname__ = "Scientific research"
+__desktop_directory_comment__  = "Tools for Writing and Research Support"
+__desktop_categories__         = "Education;ResearchTools;"
