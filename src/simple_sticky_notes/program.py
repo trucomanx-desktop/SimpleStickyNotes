@@ -202,7 +202,6 @@ class StickyNote(QWidget):
             }
             QMenu::item:selected {
                 background-color: #e0e0e0;
-                font-weight: bold;
                 color: #000000;
             }
             QMenu::item:disabled {
@@ -220,6 +219,8 @@ class StickyNote(QWidget):
         self.text_edit = QTextEdit()
         self.text_edit.setPlainText(self.body)
         self.text_edit.textChanged.connect(self.on_text_changed)
+        self.text_edit.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.text_edit.customContextMenuRequested.connect(self.show_text_context_menu)
         self.text_edit.viewport().setCursor(Qt.IBeamCursor)
         layout.addWidget(self.text_edit)
         
@@ -353,6 +354,11 @@ class StickyNote(QWidget):
         self.btn_lock.setIcon(QIcon(icon_path))
         self.save_note(immediate=True)
 
+
+    def show_text_context_menu(self, pos):
+        menu = self.text_edit.createStandardContextMenu()
+        menu.setStyleSheet(self.menu_style)
+        menu.exec_(self.text_edit.mapToGlobal(pos))
 
     def show_menu(self):
         menu = QMenu(self)
