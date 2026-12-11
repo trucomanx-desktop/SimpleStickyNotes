@@ -19,7 +19,10 @@ from PyQt5.QtWidgets import (
     QSizePolicy
 )
 from PyQt5.QtCore import Qt, QSize, QTimer, QUrl
-from PyQt5.QtGui import QIcon, QFont, QColor, QCursor, QDesktopServices
+from PyQt5.QtGui import (
+    QIcon, QFont, QColor, QCursor, QDesktopServices, QFontDatabase,
+    QTextCharFormat, QSyntaxHighlighter
+)
 import uuid
 
 
@@ -81,6 +84,49 @@ def configured_note_font():
     font = QFont(CONFIG["note_fontfamily"])
     font.setPointSize(int(CONFIG["note_fontsize"]))
     return font
+
+
+class EmojiFontHighlighter(QSyntaxHighlighter):
+    """Aplica uma fonte de emoji aos glifos sem alterar o texto armazenado."""
+    EMOJI_FAMILIES = (
+        "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji",
+        "Twemoji Mozilla", "Emoji One"
+    )
+
+    def __init__(self, document):
+        super().__init__(document)
+        available = {family.casefold(): family for family in QFontDatabase().families()}
+        self.emoji_family = next(
+            (available[name.casefold()] for name in self.EMOJI_FAMILIES
+             if name.casefold() in available),
+            None
+        )
+
+    @staticmethod
+    def _is_emoji_component(codepoint):
+        return (
+            0x1F000 <= codepoint <= 0x1FAFF or
+            0x2300 <= codepoint <= 0x23FF or
+            0x2600 <= codepoint <= 0x27BF or
+            0x2B00 <= codepoint <= 0x2BFF or
+            0x1F3FB <= codepoint <= 0x1F3FF or
+            codepoint in (0x00A9, 0x00AE, 0x203C, 0x2049, 0x2122, 0x2139,
+                          0x3030, 0x303D, 0x3297, 0x3299, 0xFE0E, 0xFE0F,
+                          0x200D, 0x20E3)
+        )
+
+    def highlightBlock(self, text):
+        if not self.emoji_family:
+            return
+        emoji_format = QTextCharFormat()
+        emoji_format.setFontFamily(self.emoji_family)
+        position = 0
+        for character in text:
+            codepoint = ord(character)
+            utf16_length = 2 if codepoint > 0xFFFF else 1
+            if self._is_emoji_component(codepoint):
+                self.setFormat(position, utf16_length, emoji_format)
+            position += utf16_length
 
 # ------------------------------------------------------------------------------
 
@@ -238,6 +284,11 @@ class StickyNote(QWidget):
         self.markdown_preview.setOpenExternalLinks(False)
         self.markdown_preview.hide()
         layout.addWidget(self.markdown_preview)
+
+        self.text_emoji_highlighter = EmojiFontHighlighter(self.text_edit.document())
+        self.markdown_emoji_highlighter = EmojiFontHighlighter(
+            self.markdown_preview.document()
+        )
         
         icon_path = resource_path("icons","resizer.svg")
         self.resize_handle = QLabel(self)
@@ -283,6 +334,7 @@ class StickyNote(QWidget):
             }}
         """)
         self.text_edit.setFont(self.font)
+        self.markdown_preview.setFont(self.font)
 
     def load_state(self):
         pos = self.properties.get('position', [CONFIG["note_pos_col"], CONFIG["note_pos_lin"]])
