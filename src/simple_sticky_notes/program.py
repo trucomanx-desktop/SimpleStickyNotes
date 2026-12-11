@@ -18,7 +18,7 @@ from PyQt5.QtWidgets import (
     QMenu, QAction, QColorDialog, QFontDialog, QSystemTrayIcon, QMessageBox, QLabel,
     QSizePolicy
 )
-from PyQt5.QtCore import Qt, QSettings, QSize, QTimer, QUrl
+from PyQt5.QtCore import Qt, QSize, QTimer, QUrl
 from PyQt5.QtGui import QIcon, QFont, QColor, QCursor, QDesktopServices
 import uuid
 
@@ -456,15 +456,17 @@ class NoteSet:
     def __init__(self, app):
         self.app = app
         self.notes = []
-        self.settings = QSettings(about.__package__, "stickynotes")
+        self.notes_path = os.path.join(os.path.dirname(CONFIG_PATH), "stickynotes.conf.json")
 
     def load_notes(self):
-        data = self.settings.value("notes", [])
-        if isinstance(data, str):
-            try:
-                data = json.loads(data)
-            except:
-                data = []
+        try:
+            with open(self.notes_path, "r", encoding="utf-8") as notes_file:
+                data = json.load(notes_file)
+        except FileNotFoundError:
+            data = []
+        except (json.JSONDecodeError, UnicodeDecodeError) as error:
+            print(f"Não foi possível ler {self.notes_path}: {error}")
+            data = []
         for note_data in data:
             note = StickyNote(self, note_data)
             self.notes.append(note)
@@ -494,7 +496,9 @@ class NoteSet:
                 'cat': note.category
             }
             data.append(note_data)
-        self.settings.setValue("notes", json.dumps(data))
+        os.makedirs(os.path.dirname(self.notes_path), exist_ok=True)
+        with open(self.notes_path, "w", encoding="utf-8") as notes_file:
+            json.dump(data, notes_file, ensure_ascii=False, indent=4)
 
     def show_all(self):
         for note in self.notes:
