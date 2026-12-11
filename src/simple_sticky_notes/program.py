@@ -15,7 +15,8 @@ import subprocess
 
 from PyQt5.QtWidgets import (
     QApplication, QWidget, QTextEdit, QPushButton, QVBoxLayout, QHBoxLayout,
-    QMenu, QAction, QColorDialog, QFontDialog, QSystemTrayIcon, QMessageBox, QLabel
+    QMenu, QAction, QColorDialog, QFontDialog, QSystemTrayIcon, QMessageBox, QLabel,
+    QSizePolicy
 )
 from PyQt5.QtCore import Qt, QSettings, QSize, QTimer, QUrl
 from PyQt5.QtGui import QIcon, QFont, QColor, QCursor, QDesktopServices
@@ -172,8 +173,13 @@ class StickyNote(QWidget):
             btn.setCursor(Qt.ArrowCursor)
             toolbar.addWidget(btn)
 
-        # === EXPANDER (o que você pediu) ===
-        toolbar.addStretch()          # <-- Isso empurra o close para a direita
+        # Área expansível que mantém o botão de fechar afastado e também move a nota.
+        self.drag_area = QWidget()
+        self.drag_area.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        self.drag_area.setCursor(Qt.SizeAllCursor)
+        self.drag_area.setToolTip(CONFIG["note_btn_drag"])
+        self.drag_area.mousePressEvent = self.drag_mouse_press
+        toolbar.addWidget(self.drag_area, 1)
 
         # Botão de fechar (fica sozinho à direita)
         icon_path = resource_path("icons","close.svg")
