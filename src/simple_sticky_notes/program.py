@@ -14,7 +14,7 @@ import signal
 import subprocess
 
 from PyQt5.QtWidgets import (
-    QApplication, QWidget, QTextEdit, QPushButton, QVBoxLayout, QHBoxLayout,
+    QApplication, QWidget, QTextEdit, QTextBrowser, QPushButton, QVBoxLayout, QHBoxLayout,
     QMenu, QAction, QColorDialog, QFontDialog, QSystemTrayIcon, QMessageBox, QLabel,
     QSizePolicy
 )
@@ -44,6 +44,7 @@ DEFAULT_CONTENT={
     "indicator_new_note": "New note",
     "indicator_show_notes": "Show all",
     "indicator_hide_notes": "Hide all",
+    "indicator_markdown_preview": "Markdown",
     "indicator_change_font": "Change font",
     "indicator_exit": "Exit",
     "note_width": 250,
@@ -57,6 +58,7 @@ DEFAULT_CONTENT={
     "note_btn_drag": "Move the sticky note",
     "note_btn_new": "Add a new sticky note",
     "note_btn_lock": "Lock this sticky note",
+    "note_locked_markdown_preview": False,
     "note_btn_menu": "Open the menu",
     "note_btn_close": "Delete thi sticky note",
     "menu_action_color": "Change background color",
@@ -229,6 +231,13 @@ class StickyNote(QWidget):
         self.text_edit.customContextMenuRequested.connect(self.show_text_context_menu)
         self.text_edit.viewport().setCursor(Qt.IBeamCursor)
         layout.addWidget(self.text_edit)
+
+        self.markdown_preview = QTextBrowser()
+        self.markdown_preview.setFrameShape(QTextBrowser.NoFrame)
+        self.markdown_preview.setOpenLinks(False)
+        self.markdown_preview.setOpenExternalLinks(False)
+        self.markdown_preview.hide()
+        layout.addWidget(self.markdown_preview)
         
         icon_path = resource_path("icons","resizer.svg")
         self.resize_handle = QLabel(self)
@@ -258,6 +267,11 @@ class StickyNote(QWidget):
                 border: none;
                 selection-background-color: #666666;
                 selection-color: white;
+            }}
+            QTextBrowser {{
+                background-color: transparent;
+                color: {self.text_color.name()};
+                border: none;
             }}
             QPushButton {{
                 background: transparent;
@@ -354,11 +368,20 @@ class StickyNote(QWidget):
 
     def set_locked_state(self, locked):
         self.locked = locked
-        self.text_edit.setReadOnly(locked)
+        self.update_locked_display()
         icon_name = "lock" if locked else "unlock"
         icon_path = resource_path("icons", f"{icon_name}.svg")
         self.btn_lock.setIcon(QIcon(icon_path))
         self.save_note(immediate=True)
+
+    def update_locked_display(self):
+        markdown_preview_enabled = bool(CONFIG.get("note_locked_markdown_preview", True))
+        show_markdown = self.locked and markdown_preview_enabled
+        self.text_edit.setReadOnly(self.locked)
+        self.text_edit.setVisible(not show_markdown)
+        self.markdown_preview.setVisible(show_markdown)
+        if show_markdown:
+            self.markdown_preview.setMarkdown(self.text_edit.toPlainText())
 
 
     def show_text_context_menu(self, pos):
@@ -580,6 +603,17 @@ class IndicatorStickyNotes(QApplication):
         self.hide_action.triggered.connect(self.noteset.hide_all)
         menu.addAction(self.hide_action)
 
+        # Toggle locked-note Markdown preview
+        self.markdown_preview_action = QAction(
+            CONFIG["indicator_markdown_preview"], self
+        )
+        self.markdown_preview_action.setCheckable(True)
+        self.markdown_preview_action.setChecked(
+            bool(CONFIG.get("note_locked_markdown_preview", True))
+        )
+        self.markdown_preview_action.toggled.connect(self.set_markdown_preview_enabled)
+        menu.addAction(self.markdown_preview_action)
+
         # Global font size
         self.change_font_action = QAction(
             QIcon(resource_path("icons","snap-text-baseline-22.svg")),
@@ -620,6 +654,12 @@ class IndicatorStickyNotes(QApplication):
         menu.addAction(self.quit_action)
 
         self.tray.setContextMenu(menu)
+
+    def set_markdown_preview_enabled(self, enabled):
+        CONFIG["note_locked_markdown_preview"] = bool(enabled)
+        configure.save_config(CONFIG_PATH, CONFIG)
+        for note in self.noteset.notes:
+            note.update_locked_display()
 
     def quit(self):
         self.noteset.save_all()
