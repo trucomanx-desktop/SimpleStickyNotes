@@ -332,6 +332,10 @@ class StickyNote(QWidget):
         self.markdown_preview.setFrameShape(QTextBrowser.NoFrame)
         self.markdown_preview.setOpenLinks(False)
         self.markdown_preview.setOpenExternalLinks(False)
+        self.markdown_preview.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.markdown_preview.customContextMenuRequested.connect(
+            self.show_markdown_context_menu
+        )
         self.markdown_preview.hide()
         layout.addWidget(self.markdown_preview)
 
@@ -508,9 +512,15 @@ class StickyNote(QWidget):
 
 
     def show_text_context_menu(self, pos):
-        menu = self.text_edit.createStandardContextMenu()
+        self.show_styled_context_menu(self.text_edit, pos)
+
+    def show_markdown_context_menu(self, pos):
+        self.show_styled_context_menu(self.markdown_preview, pos)
+
+    def show_styled_context_menu(self, text_widget, pos):
+        menu = text_widget.createStandardContextMenu()
         menu.setStyleSheet(self.menu_style)
-        menu.exec_(self.text_edit.mapToGlobal(pos))
+        menu.exec_(text_widget.mapToGlobal(pos))
 
     def show_menu(self):
         menu = QMenu(self)
