@@ -16,9 +16,9 @@ import subprocess
 from PyQt5.QtWidgets import (
     QApplication, QWidget, QTextEdit, QTextBrowser, QPushButton, QVBoxLayout, QHBoxLayout,
     QMenu, QAction, QColorDialog, QFontDialog, QSystemTrayIcon, QMessageBox, QLabel,
-    QSizePolicy
+    QSizePolicy, QGridLayout
 )
-from PyQt5.QtCore import Qt, QSize, QTimer, QUrl
+from PyQt5.QtCore import Qt, QSize, QTimer, QUrl, QPoint
 from PyQt5.QtGui import (
     QIcon, QFont, QColor, QCursor, QDesktopServices, QFontDatabase,
     QTextCharFormat, QSyntaxHighlighter
@@ -58,11 +58,14 @@ DEFAULT_CONTENT={
     "note_text_color": "#000000",
     "note_fontfamily": "Sans",
     "note_fontsize": 12,
+    "emoji_menu": "⏰☕⬜✅❎❌👉👈👍👎➕➖🌞🌙⭐🔴🟡🟢🔵😀😘🙁👀🚨🚩📌📍📎🚴💾📁📈📉📊🍷🍺🍰🍿🎵🎉🠈🠊🡆🡄🡸🡺",
+    "emoji_menu_columns": 12,
     "note_btn_drag": "Move the sticky note",
     "note_btn_new": "Add a new sticky note",
     "note_btn_lock": "Lock this sticky note",
     "note_locked_markdown_preview": False,
     "note_btn_menu": "Open the menu",
+    "note_btn_emoji": "Emoji menu",
     "note_btn_close": "Delete thi sticky note",
     "menu_action_color": "Change background color",
     "menu_action_text": "Change text color",
@@ -86,21 +89,27 @@ def configured_note_font():
     return font
 
 
+EMOJI_FONT_FAMILIES = (
+    "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji",
+    "Twemoji Mozilla", "Emoji One"
+)
+
+
+def preferred_emoji_font_family():
+    available = {family.casefold(): family for family in QFontDatabase().families()}
+    return next(
+        (available[name.casefold()] for name in EMOJI_FONT_FAMILIES
+         if name.casefold() in available),
+        None
+    )
+
+
 class EmojiFontHighlighter(QSyntaxHighlighter):
     """Aplica uma fonte de emoji aos glifos sem alterar o texto armazenado."""
-    EMOJI_FAMILIES = (
-        "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji",
-        "Twemoji Mozilla", "Emoji One"
-    )
 
     def __init__(self, document):
         super().__init__(document)
-        available = {family.casefold(): family for family in QFontDatabase().families()}
-        self.emoji_family = next(
-            (available[name.casefold()] for name in self.EMOJI_FAMILIES
-             if name.casefold() in available),
-            None
-        )
+        self.emoji_family = preferred_emoji_font_family()
 
     @staticmethod
     def _is_emoji_component(codepoint):
@@ -203,6 +212,7 @@ class StickyNote(QWidget):
         self.btn_new = QPushButton()
         self.btn_lock = QPushButton()
         self.btn_menu = QPushButton()
+        self.btn_emoji = QPushButton()
         self.btn_close = QPushButton()
 
         # Adiciona os botões da esquerda
@@ -210,7 +220,8 @@ class StickyNote(QWidget):
             (self.btn_drag, "move", CONFIG["note_btn_drag"]),
             (self.btn_new,  "add",  CONFIG["note_btn_new"]),
             (self.btn_lock, "lock", CONFIG["note_btn_lock"]),
-            (self.btn_menu, "menu", CONFIG["note_btn_menu"])
+            (self.btn_menu, "menu", CONFIG["note_btn_menu"]),
+            (self.btn_emoji, "emoji", CONFIG["note_btn_emoji"])
         ]:
             icon_path = resource_path("icons",f"{icon_name}.svg")
             btn.setFixedSize(28, 28)
@@ -220,6 +231,49 @@ class StickyNote(QWidget):
             btn.setFlat(True)
             btn.setCursor(Qt.ArrowCursor)
             toolbar.addWidget(btn)
+
+        emoji_family = preferred_emoji_font_family()
+        if emoji_family:
+            emoji_button_font = QFont(emoji_family)
+            emoji_button_font.setPointSize(14)
+            self.btn_emoji.setFont(emoji_button_font)
+
+        self.emoji_popup = QWidget(self, Qt.Popup)
+        self.emoji_popup.setObjectName("emojiPopup")
+        self.emoji_popup.setStyleSheet("""
+            QWidget#emojiPopup {
+                background-color: #ffffff;
+                border: 1px solid #b0b0b0;
+                border-radius: 6px;
+            }
+            QWidget#emojiPopup QPushButton {
+                background: transparent;
+                border: none;
+                border-radius: 4px;
+                font-size: 18px;
+            }
+            QWidget#emojiPopup QPushButton:hover {
+                background-color: #e8e8e8;
+            }
+        """)
+        emoji_grid = QGridLayout(self.emoji_popup)
+        emoji_grid.setContentsMargins(6, 6, 6, 6)
+        emoji_grid.setHorizontalSpacing(2)
+        emoji_grid.setVerticalSpacing(2)
+        emoji_columns = max(1, int(CONFIG.get("emoji_menu_columns", 12)))
+        for index, emoji in enumerate(CONFIG.get("emoji_menu", "")):
+            emoji_button = QPushButton(emoji)
+            emoji_button.setFixedSize(32, 32)
+            emoji_button.setFlat(True)
+            emoji_button.setCursor(Qt.PointingHandCursor)
+            if emoji_family:
+                emoji_button_font = QFont(emoji_family)
+                emoji_button_font.setPointSize(14)
+                emoji_button.setFont(emoji_button_font)
+            emoji_button.clicked.connect(
+                lambda checked=False, value=emoji: self.insert_emoji(value)
+            )
+            emoji_grid.addWidget(emoji_button, index // emoji_columns, index % emoji_columns)
 
         # Área expansível que mantém o botão de fechar afastado e também move a nota.
         self.drag_area = QWidget()
@@ -298,6 +352,7 @@ class StickyNote(QWidget):
         self.btn_new.clicked.connect(self.noteset.new_note)
         self.btn_lock.clicked.connect(self.toggle_lock)
         self.btn_menu.clicked.connect(self.show_menu)
+        self.btn_emoji.clicked.connect(self.show_emoji_popup)
         self.btn_close.clicked.connect(self.delete_note)
 
         self.setMouseTracking(True)
@@ -420,6 +475,9 @@ class StickyNote(QWidget):
 
     def set_locked_state(self, locked):
         self.locked = locked
+        self.btn_emoji.setEnabled(not locked)
+        if locked:
+            self.emoji_popup.hide()
         self.update_locked_display()
         icon_name = "lock" if locked else "unlock"
         icon_path = resource_path("icons", f"{icon_name}.svg")
@@ -434,6 +492,23 @@ class StickyNote(QWidget):
         self.markdown_preview.setVisible(show_markdown)
         if show_markdown:
             self.markdown_preview.setMarkdown(self.text_edit.toPlainText())
+
+    def show_emoji_popup(self):
+        if self.locked or not CONFIG.get("emoji_menu"):
+            return
+        position = self.btn_emoji.mapToGlobal(QPoint(0, self.btn_emoji.height()))
+        self.emoji_popup.move(position)
+        self.emoji_popup.adjustSize()
+        self.emoji_popup.show()
+
+    def insert_emoji(self, emoji):
+        if self.locked:
+            return
+        cursor = self.text_edit.textCursor()
+        cursor.insertText(emoji)
+        self.text_edit.setTextCursor(cursor)
+        self.text_edit.setFocus()
+        self.emoji_popup.hide()
 
 
     def show_text_context_menu(self, pos):

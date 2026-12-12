@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="16"
+   height="16"
+   viewBox="0 0 16 16"
+   id="svg4175"
+   version="1.1"
+   inkscape:version="1.4.3 (0d15f75042, 2025-12-25)"
+   sodipodi:docname="smile.svg"
+   inkscape:export-filename="/home/umang/Desktop/icons/add.png"
+   inkscape:export-xdpi="90"
+   inkscape:export-ydpi="90"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <defs
+     id="defs4177" />
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="22.627417"
+     inkscape:cx="12.727922"
+     inkscape:cy="8.7725435"
+     inkscape:document-units="px"
+     inkscape:current-layer="svg4175"
+     showgrid="true"
+     units="px"
+     inkscape:window-width="1853"
+     inkscape:window-height="1011"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     showguides="true"
+     inkscape:guide-bbox="true"
+     inkscape:showpageshadow="2"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1">
+    <inkscape:grid
+       type="xygrid"
+       id="grid4189"
+       originx="0"
+       originy="0"
+       spacingy="1"
+       spacingx="1"
+       units="px" />
+    <sodipodi:guide
+       position="8,13"
+       orientation="1,0"
+       id="guide4223"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="8,8"
+       orientation="0,1"
+       id="guide4225"
+       inkscape:locked="false" />
+  </sodipodi:namedview>
+  <metadata
+     id="metadata4180">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(0,-1036.3622)"
+     style="display:none">
+    <path
+       id="path1"
+       style="stroke-width:28.4445;stroke-linecap:round;stroke-linejoin:round"
+       d="m 16,1044.3622 a 8.0000172,8.0000172 0 0 1 -8.0000172,8 8.0000172,8.0000172 0 0 1 -8.000017132275,-8 8.0000172,8.0000172 0 0 1 8.000017132275,-8 8.0000172,8.0000172 0 0 1 8.0000172,8 z" />
+    <path
+       id="path2"
+       style="fill:#ffffff;stroke-width:29.3334;stroke-linecap:round;stroke-linejoin:round"
+       d="m 5.9999999,1042.3622 a 1.3590921,2.7500086 0 0 1 -1.3590921,2.75 1.3590921,2.7500086 0 0 1 -1.3590922,-2.75 1.3590921,2.7500086 0 0 1 1.3590922,-2.75 1.3590921,2.7500086 0 0 1 1.3590921,2.75 z" />
+    <path
+       id="path2-6"
+       style="fill:#ffffff;stroke-width:29.3334;stroke-linecap:round;stroke-linejoin:round"
+       d="m 12.718184,1042.3622 a 1.3590921,2.7500086 0 0 1 -1.359092,2.75 1.3590921,2.7500086 0 0 1 -1.3590924,-2.75 1.3590921,2.7500086 0 0 1 1.3590924,-2.75 1.3590921,2.7500086 0 0 1 1.359092,2.75 z" />
+    <path
+       id="path3"
+       style="fill:#ffffff;stroke-width:16;stroke-linecap:round;stroke-linejoin:round"
+       d="m 3.546875,1047.3622 a 4.5,3.5 0 0 0 4.453125,3 4.5,3.5 0 0 0 4.453125,-3 z" />
+  </g>
+  <path
+     id="path4"
+     style="stroke-width:28.4445;stroke-linecap:round;stroke-linejoin:round"
+     d="M 8 1036.3622 A 8.0000172 8.0000172 0 0 0 0 1044.3622 A 8.0000172 8.0000172 0 0 0 8 1052.3622 A 8.0000172 8.0000172 0 0 0 16 1044.3622 A 8.0000172 8.0000172 0 0 0 8 1036.3622 z M 4.640625 1039.6122 A 1.3590921 2.7500086 0 0 1 6 1042.3622 A 1.3590921 2.7500086 0 0 1 4.640625 1045.1122 A 1.3590921 2.7500086 0 0 1 3.28125 1042.3622 A 1.3590921 2.7500086 0 0 1 4.640625 1039.6122 z M 11.359375 1039.6122 A 1.3590921 2.7500086 0 0 1 12.71875 1042.3622 A 1.3590921 2.7500086 0 0 1 11.359375 1045.1122 A 1.3590921 2.7500086 0 0 1 10 1042.3622 A 1.3590921 2.7500086 0 0 1 11.359375 1039.6122 z M 3.546875 1047.3622 L 12.453125 1047.3622 A 4.5 3.5 0 0 1 8 1050.3622 A 4.5 3.5 0 0 1 3.546875 1047.3622 z "
+     transform="translate(0,-1036.3622)" />
+</svg>
