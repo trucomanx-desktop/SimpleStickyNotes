@@ -233,10 +233,6 @@ class StickyNote(QWidget):
             toolbar.addWidget(btn)
 
         emoji_family = preferred_emoji_font_family()
-        if emoji_family:
-            emoji_button_font = QFont(emoji_family)
-            emoji_button_font.setPointSize(14)
-            self.btn_emoji.setFont(emoji_button_font)
 
         self.emoji_popup = QWidget(self, Qt.Popup)
         self.emoji_popup.setObjectName("emojiPopup")
